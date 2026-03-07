@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>8/3 💖 Magic Heart</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Be+Vietnam+Pro:wght@300;400;700&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;
+  background: radial-gradient(circle at center, #ffffff 0%, #fff0f5 40%, #ffb6c1 100%);
+  cursor:none;}
+
+#c{position:fixed;top:0;left:0;z-index:1;display:block;}
+#trail{position:fixed;top:0;left:0;pointer-events:none;z-index:2;}
+
+#cursor{position:fixed;width:18px;height:18px;border-radius:50%;
+  background:radial-gradient(circle,#ff1493 0%,rgba(255,20,147,.4) 100%);
+  pointer-events:none;z-index:9999;transform:translate(-50%,-50%);
+  box-shadow:0 0 15px #ff1493,0 0 35px rgba(255,105,180,.6);
+  transition:width .1s,height .1s;mix-blend-mode:multiply;}
+#cursor.click{width:36px;height:36px;}
+
+#hint{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  z-index:20;pointer-events:none;text-align:center;
+  font-family:'Orbitron',monospace;font-size:clamp(12px,2vw,20px);font-weight:700;
+  color:#ff1493;letter-spacing:.2em;
+  text-shadow:0 0 10px #fff,0 0 20px rgba(255,105,180,.8);
+  animation:gltch 2.5s infinite;transition:opacity .3s;}
+#hint span{display:block;margin-top:8px;font-size:.6em;opacity:.8;letter-spacing:.1em;}
+@keyframes gltch{
+  0%,100%{transform:translate(-50%,-50%) scale(1);}
+  50%{transform:translate(-50%,-50%) scale(1.05);}
+}
+
+/* KHUNG TRÁI TIM & ẢNH MEME LƠ LỬNG */
+#bouquet-container {
+  position: fixed;
+  top: 38%; 
+  left: 50%;
+  width: 400px; /* Độ rộng khung tim */
+  height: 400px;
+  transform: translate(-50%, -50%) scale(0);
+  z-index: 150; 
+  opacity: 0;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: all 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+#bouquet-container.show {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  animation: floatBouquet 3.5s ease-in-out infinite alternate;
+}
+
+@keyframes floatBouquet {
+  0% { transform: translate(-50%, -50%) scale(1) translateY(0); }
+  100% { transform: translate(-50%, -52%) scale(1.03) translateY(-15px); }
+}
+
+.heart-frame {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 1;
+  animation: pulseFrame 2s infinite alternate;
+}
+
+@keyframes pulseFrame {
+  0% { filter: drop-shadow(0 0 8px rgba(255, 20, 147, 0.5)); transform: scale(1); }
+  100% { filter: drop-shadow(0 0 20px rgba(255, 20, 147, 0.8)); transform: scale(1.02); }
+}
+
+#bouquet {
+  width: 170px; /* Kích thước ảnh lọt thỏm giữa khung */
+  border-radius: 14px;
+  border: 4px solid #fff;
+  object-fit: cover;
+  z-index: 2;
+  box-shadow: 0 15px 25px rgba(255, 20, 147, 0.3);
+  transform: rotate(-4deg) translateY(-10px); /* Hơi nghiêng cho cute */
+}
+
+#card{position:fixed;bottom:-600px;left:50%;transform:translateX(-50%);
+  z-index:200;width:min(92vw,520px);
+  background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(255,220,230,.8));
+  backdrop-filter:blur(24px) saturate(200%);-webkit-backdrop-filter:blur(24px) saturate(200%);
+  border:2px solid rgba(255,105,180,.5);border-radius:28px;padding:30px 36px 28px;
+  box-shadow:0 10px 40px rgba(255,20,147,.2),0 0 80px rgba(255,105,180,.3),
+    inset 0 2px 0 rgba(255,255,255,.8);
+  transition:bottom 1.1s cubic-bezier(.34,1.56,.64,1);}
+#card.up{bottom:32px;}
+#card-title{font-family:'Orbitron',monospace;font-size:clamp(18px,3vw,28px);font-weight:900;
+  background:linear-gradient(120deg,#ff1493,#ff0000,#ff69b4);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:14px;letter-spacing:.05em; text-align: center;}
+#typed{font-family:'Be Vietnam Pro',sans-serif;font-size:clamp(15px,2.2vw,19px);font-weight:700;
+  color:#d81b60;line-height:1.7;min-height:80px;}
+.blink{display:inline-block;width:3px;height:1.1em;background:#ff1493;
+  vertical-align:middle;margin-left:4px;animation:bl .65s infinite;}
+@keyframes bl{0%,100%{opacity:1;}50%{opacity:0;}}
+
+.cat{position:fixed;z-index:199;border-radius:50%;overflow:hidden;
+  border:3px solid #fff;box-shadow:0 5px 15px rgba(255,20,147,.4);
+  opacity:0;}
+.cat img{width:100%;height:100%;object-fit:cover;pointer-events:none;}
+#c1{width:80px;height:80px;bottom:140px;left:calc(50% - 310px);}
+#c2{width:80px;height:80px;bottom:140px;right:calc(50% - 310px);}
+
+.sp{position:fixed;pointer-events:none;z-index:201;width:6px;height:6px;
+  border-radius:50%;animation:spfly .6s ease-out forwards;}
+@keyframes spfly{0%{opacity:1;transform:translate(0,0) scale(1.5);}
+  100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(0);}}
+
+#load{position:fixed;inset:0;background:#fff0f5;z-index:1000;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  transition:opacity .8s;}
+#load.fade{opacity:0;pointer-events:none;}
+#loadTxt{font-family:'Orbitron',monospace;color:#ff1493;font-size:15px;font-weight:bold;
+  letter-spacing:.2em;animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+.lbar{width:220px;height:4px;background:rgba(255,20,147,.2);border-radius:4px;overflow:hidden;}
+.lfill{height:100%;background:linear-gradient(90deg,#ff69b4,#ff1493);width:0;border-radius:4px;transition:width .25s;}
+</style>
+</head>
+<body>
+
+<audio id="bg-music" src="nhac-chill-8-3.mp3" loop></audio>
+
+<div id="load">
+  <div id="loadTxt">ĐANG GÓI QUÀ...</div>
+  <div class="lbar"><div class="lfill" id="lf"></div></div>
+</div>
+
+<div id="cursor"></div>
+<canvas id="trail"></canvas>
+<canvas id="c"></canvas>
+
+<div id="hint">✦ CLICK ĐỂ MỞ QUÀ NÈ ✦<span>~ Bật tiếng lên nha ~</span></div>
+
+<div id="bouquet-container">
+    <svg class="heart-frame" viewBox="0 0 100 100">
+        <defs>
+            <filter id="glow">
+                <feGaussianBlur stdDeviation="1.5" result="coloredBlur"/>
+                <feMerge>
+                    <feMergeNode in="coloredBlur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+            </filter>
+        </defs>
+        <path d="M50,88 C50,88 10,60 10,30 A20,20 0 0,1 50,25 A20,20 0 0,1 90,30 C90,60 50,88 50,88 Z" fill="none" stroke="#ff1493" stroke-width="1.2" filter="url(#glow)"/>
+    </svg>
+    <img id="bouquet" src="cute-meme-tang-hoa.webp" alt="Meme tặng hoa">
+</div>
+
+<div id="card">
+  <div id="card-title">💖 HAPPY WOMEN's DAY 💖</div>
+  <div id="typed"><span id="tw"></span><span class="blink"></span></div>
+</div>
+
+<div id="c1" class="cat"><img src="https://media.tenor.com/wXwPDkfkQ44AAAAM/pop-cat.gif" alt="popcat"></div>
+<div id="c2" class="cat"><img src="https://media.tenor.com/nFqP_lhKv-IAAAAM/huh-cat.gif" alt="huhcat"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+<script>
+// Kho 20 câu chúc "chữa lành", nhẹ nhàng, ngoan xinh yêu vibe GenZ
+const wishes = [
+  "8/3 thật dịu dàng nha cậu ơi! Chúc cậu một ngày ngập tràn ngập tình yêu và luôn giữ nụ cười toả nắng! 🌸✨",
+  "Chúc cậu 8/3 rạng rỡ như ánh mặt trời buổi sáng. Mong những điều vui vẻ nhất thế gian sẽ luôn vây quanh cậu! ☁️💖",
+  "Ngày của một nửa thế giới, chúc cậu luôn là một đoá hoa xinh đẹp nhé! 🌷🧸",
+  "8/3 dui dẻ nha! Chúc đằng ấy lúc nào cũng xinh xắn, đáng yêu và toả ra năng lượng tích cực cho mọi người xung quanh! 🎀✨",
+  "Chúc đóa hoa nhỏ 8/3 thật trọn vẹn. Mong cậu một đời an nhiên, làm gì cũng mượt mà, may mắn luôn mỉm cười! 🍀💕",
+  "Gửi ngàn cái ôm ấm áp đến cậu nhân ngày 8/3! Chúc cậu luôn yêu bản thân, tự tin khoe trọn vẻ đẹp của mình! 🥰💐",
+  "Hôm nay là ngày của cậu đó! Chúc cậu luôn giữ được tâm hồn lấp lánh, một trái tim ấm áp và nụ cười ngọt ngào! ✨🍓",
+  "8/3 chúc cậu luôn là bông hoa rực rỡ nhất trong khu vườn của chính mình. Mãi keo, mãi yêu đời nha! 🌸✨",
+  "Chúc cô gái nhỏ 8/3 ngập tràn niềm vui. Mong những điều dịu dàng nhất sẽ đến với cậu vào ngày hôm nay! 💌☁️",
+  "Mùng 8/3 chúc đằng ấy xinh đẹp từ trong ra ngoài, tâm hồn luôn lấp lánh niềm vui, không vướng chút âu lo! 💫💖",
+  "Chúc cậu ngày 8/3 thật ngọt ngào như kẹo bông gòn. Cứ tự do là chính mình và toả sáng theo cách riêng nha! 🍭🎀",
+  "Gửi ngàn lời chúc soft mượt nhất đến cậu! 8/3 chúc đằng ấy ăn ngon mặc đẹp, luôn ngập tràn vibe healing! 🪴💞",
+  "Hôm nay 8/3, chúc cậu gom đủ những niềm vui nhỏ bé để nụ cười lúc nào cũng rạng rỡ trên môi! 🌼✨",
+  "Chúc cậu một ngày 8/3 trọn vẹn. Mong cậu luôn được yêu thương, chiều chuộng và ôm ấp bằng những điều ngọt ngào! 🧸💖",
+  "Gửi đến cậu đóa hoa xinh nè! Chúc đằng ấy 8/3 thật chill, hạnh phúc và nhẹ nhàng trôi qua những ngày bình yên! 💐🍵",
+  "Chúc cậu 8/3 rạng ngời! Mong thế giới sẽ luôn đối xử thật dịu dàng với cô gái xinh ngoan yêu này! 🌍💕",
+  "Mùng 8/3 chúc cậu vui vẻ nha! Lúc nào cũng rực rỡ năng lượng, mang đến vibe tích cực cho mng xung quanh! ☀️🎀",
+  "Chúc cậu một mùa 8/3 thật ấm áp. Hãy cứ yêu đời, yêu bản thân và lấp lánh như những vì sao trên trời nhé! 🌟💖",
+  "Hôm nay 8/3, mong mọi điều may mắn, ngọt ngào và chữa lành nhất sẽ gõ cửa trái tim cậu. Yêu thương nhiều! 💌✨",
+  "Gửi tình yêu siêu to khổng lồ đến cậu 8/3! Chúc cậu luôn cười thật tươi, giữ trọn nét hồn nhiên và đáng yêu này nhé! 🥰🌷"
+];
+
+const MSG = wishes[Math.floor(Math.random() * wishes.length)];
+
+let lp=0;
+const lfEl=document.getElementById('lf');
+const lt=setInterval(()=>{lp=Math.min(100,lp+Math.random()*20);lfEl.style.width=lp+'%';if(lp>=100)clearInterval(lt);},100);
+
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    const loadEl=document.getElementById('load');
+    loadEl.classList.add('fade');
+    setTimeout(()=>loadEl.remove(),900);
+    boot();
+  },800);
+});
+
+function boot(){
+const canvas=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputEncoding=THREE.sRGBEncoding;
+
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,1000);
+cam.position.set(0,0,9);
+
+scene.add(new THREE.AmbientLight(0xffffff, 2));
+const pL=new THREE.PointLight(0xff1493, 10, 20); scene.add(pL);
+const pL2=new THREE.PointLight(0xff69b4, 8, 15); pL2.position.set(3,2,2); scene.add(pL2);
+const pL3=new THREE.PointLight(0xffffff, 6, 15); pL3.position.set(-3,-2,2); scene.add(pL3);
+
+const N=30000;
+const basePos=new Float32Array(N*3);
+const sGeo=new THREE.BufferGeometry();
+const sBuf=new Float32Array(N*3);
+const cBuf=new Float32Array(N*3);
+for(let i=0;i<N;i++){
+  const r=10+Math.random()*60,th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);
+  const x=r*Math.sin(ph)*Math.cos(th),y=r*Math.sin(ph)*Math.sin(th),z=r*Math.cos(ph);
+  basePos[i*3]=x;basePos[i*3+1]=y;basePos[i*3+2]=z;
+  sBuf[i*3]=x;sBuf[i*3+1]=y;sBuf[i*3+2]=z;
+  const t=Math.random();
+  cBuf[i*3]=1.0; 
+  cBuf[i*3+1]=t*.7; 
+  cBuf[i*3+2]=.8+t*.2; 
+}
+sGeo.setAttribute('position',new THREE.BufferAttribute(sBuf,3));
+sGeo.setAttribute('color',new THREE.BufferAttribute(cBuf,3));
+const sMat=new THREE.PointsMaterial({size:.06,vertexColors:true,transparent:true,opacity:.6});
+scene.add(new THREE.Points(sGeo,sMat));
+
+function buildPerfectHeart(){
+  const x = 0, y = 0;
+  const heartShape = new THREE.Shape();
+  heartShape.moveTo( x + 5, y + 5 );
+  heartShape.bezierCurveTo( x + 5, y + 5, x + 4, y, x, y );
+  heartShape.bezierCurveTo( x - 6, y, x - 6, y + 7,x - 6, y + 7 );
+  heartShape.bezierCurveTo( x - 6, y + 11, x - 3, y + 15.4, x + 5, y + 19 );
+  heartShape.bezierCurveTo( x + 12, y + 15.4, x + 16, y + 11, x + 16, y + 7 );
+  heartShape.bezierCurveTo( x + 16, y + 7, x + 16, y, x + 10, y );
+  heartShape.bezierCurveTo( x + 7, y, x + 5, y + 5, x + 5, y + 5 );
+  
+  const extrudeSettings = { depth: 2, bevelEnabled: true, bevelSegments: 4, steps: 2, bevelSize: 1.5, bevelThickness: 1.5 };
+  const geometry = new THREE.ExtrudeGeometry( heartShape, extrudeSettings );
+  geometry.center();
+  geometry.scale(0.12, 0.12, 0.12);
+  geometry.rotateX(Math.PI);
+  return geometry;
+}
+const heartGeo=buildPerfectHeart();
+const heartMat=new THREE.MeshPhysicalMaterial({
+  color:0xff1493,emissive:0xd81b60,emissiveIntensity:0.3,
+  metalness:0.1,roughness:0.2,clearcoat:1.0,clearcoatRoughness:0.1,
+  transparent:true,opacity:0.95
+});
+const heart=new THREE.Mesh(heartGeo,heartMat);
+scene.add(heart);
+
+const shardGroup=new THREE.Group(); scene.add(shardGroup); shardGroup.visible=false;
+const shards=[];
+for(let i=0;i<60;i++){
+  const s=.05+Math.random()*.15; 
+  const mesh=new THREE.Mesh(new THREE.TetrahedronGeometry(s,0),heartMat);
+  const th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1),r=.5+Math.random()*.8;
+  mesh.position.set(r*Math.sin(ph)*Math.cos(th),r*Math.sin(ph)*Math.sin(th),r*Math.cos(ph));
+  mesh.userData={
+    vel:new THREE.Vector3((Math.random()-.5)*.1,(Math.random()-.5)*.1,(Math.random()-.5)*.1),
+    rot:new THREE.Vector3((Math.random()-.5)*.1,(Math.random()-.5)*.1,(Math.random()-.5)*.1),
+    baseY:0,floating:false
+  };
+  shardGroup.add(mesh); shards.push(mesh);
+}
+
+const tCv=document.getElementById('trail');
+const tCtx=tCv.getContext('2d');
+tCv.width=innerWidth; tCv.height=innerHeight;
+const tPts=[];
+const floatingHearts = [];
+const cursorEl=document.getElementById('cursor');
+let mx=innerWidth/2,my=innerHeight/2,nmx=0,nmy=0;
+
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  nmx=(mx/innerWidth)*2-1;nmy=-(my/innerHeight)*2+1;
+  cursorEl.style.left=mx+'px';cursorEl.style.top=my+'px';
+  tPts.push({x:mx,y:my,t:Date.now()});
+  if(tPts.length>80)tPts.shift();
+});
+document.addEventListener('mousedown',()=>cursorEl.classList.add('click'));
+document.addEventListener('mouseup',()=>cursorEl.classList.remove('click'));
+
+let actx,analyser,bassF=0,midF=0;
+let freqData = new Uint8Array(0);
+const audioEl = document.getElementById('bg-music');
+
+async function startAudio(){
+  try{
+    actx=new(window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended') await actx.resume();
+    analyser=actx.createAnalyser();
+    analyser.fftSize=512;
+    
+    if(audioEl.src && audioEl.src !== window.location.href) {
+        const source = actx.createMediaElementSource(audioEl);
+        source.connect(analyser);
+        analyser.connect(actx.destination);
+        audioEl.play().catch(e => console.log("Cần tương tác để play nhạc", e));
+    } else {
+        setInterval(()=>{
+           bassF = 0.6;
+           setTimeout(() => bassF = 0, 100);
+        }, 600);
+    }
+  }catch(e){console.warn('Audio error:',e);}
+}
+
+function readFreqs(){
+  if(!analyser) return;
+  if(freqData.length === 0) freqData = new Uint8Array(analyser.frequencyBinCount);
+  analyser.getByteFrequencyData(freqData);
+  
+  let b=0,m=0;
+  for(let i=0;i<5;i++) b+=freqData[i];
+  for(let i=5;i<15;i++) m+=freqData[i];
+  bassF=b/(5*255); midF=m/(10*255);
+}
+
+let phase=1,shattered=false;
+const clock=new THREE.Clock();
+let T=0;
+
+document.addEventListener('click',handleClick,{once:true});
+
+async function handleClick(){
+  phase=2;
+  const hintEl = document.getElementById('hint');
+  gsap.to(hintEl, {opacity: 0, duration: 0.3, onComplete: () => hintEl.style.display = 'none'});
+  
+  await startAudio();
+
+  let shk=0;
+  const shakeTimer=setInterval(()=>{
+    if(++shk>10){clearInterval(shakeTimer);cam.position.set(0,0,9);}
+    else{cam.position.x=(Math.random()-.5)*.5;cam.position.y=(Math.random()-.5)*.3;}
+    cam.lookAt(0,0,0);
+  },40);
+
+  setTimeout(()=>{
+    const proxy={a:0};
+    gsap.to(proxy,{a:Math.PI*2,duration:3.0,ease:'power1.inOut',
+      onUpdate(){
+        cam.position.x=9*Math.sin(proxy.a);
+        cam.position.z=9*Math.cos(proxy.a);
+        cam.position.y=2*Math.sin(proxy.a*.5);
+        cam.lookAt(0,0,0);
+      },
+      onComplete(){
+        gsap.to(cam.position,{x:0,y:0,z:9,duration:1.0,ease:'power2.inOut',
+          onUpdate:()=>cam.lookAt(0,0,0),
+          onComplete:shatterHeart});
+      }
+    });
+  },500);
+}
+
+function shatterHeart(){
+  if(shattered)return;
+  shattered=true;phase=3;
+  heart.visible=false;
+  shardGroup.visible=true;
+  shards.forEach((s)=>{
+    const d=s.position.clone().normalize();
+    const sp=1.2+Math.random()*2.5;
+    gsap.to(s.position,{
+      x:d.x*sp*4+(Math.random()-.5)*2,
+      y:d.y*sp*4+(Math.random()-.5)*2,
+      z:d.z*sp*4+(Math.random()-.5)*2,
+      duration:1.5,ease:'power3.out',
+      onComplete(){s.userData.baseY=s.position.y;s.userData.floating=true;}
+    });
+  });
+  
+  setTimeout(showCard,1000);
+}
+
+function showCard(){
+  phase=4;
+  // HIỆN CỤM ẢNH + KHUNG TRÁI TIM
+  document.getElementById('bouquet-container').classList.add('show');
+  document.getElementById('card').classList.add('up');
+  
+  setTimeout(()=>{
+    document.querySelectorAll('.cat').forEach((c,i)=>{
+      gsap.to(c,{opacity:1,duration:.4,delay:i*.1});
+      gsap.from(c,{scale:0,duration:.5,delay:i*.1,ease:'back.out(2)'});
+    });
+    typewrite();
+  },800);
+}
+
+let tIdx=0;
+function typewrite(){
+  if(tIdx>=MSG.length)return;
+  document.getElementById('tw').textContent+=MSG[tIdx++];
+  spawnSparks();
+  setTimeout(typewrite,40+Math.random()*40);
+}
+function spawnSparks(){
+  const el=document.getElementById('tw');
+  const r=el.getBoundingClientRect();
+  for(let i=0;i<3;i++){
+    const sp=document.createElement('div');
+    sp.className='sp';
+    const ang=Math.random()*Math.PI*2,d=10+Math.random()*20;
+    sp.style.cssText=`left:${r.right}px;top:${r.bottom-10}px;background:hsl(${330+Math.random()*40},100%,60%);`;
+    sp.style.setProperty('--tx',Math.cos(ang)*d+'px');
+    sp.style.setProperty('--ty',Math.sin(ang)*d+'px');
+    document.body.appendChild(sp);
+    setTimeout(()=>sp.remove(),550);
+  }
+}
+
+window.addEventListener('resize',()=>{
+  cam.aspect=innerWidth/innerHeight;
+  cam.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+  tCv.width=innerWidth;tCv.height=innerHeight;
+});
+
+function tick(){
+  requestAnimationFrame(tick);
+  const dt=clock.getDelta(); T+=dt;
+  if(analyser) readFreqs();
+
+  tCtx.clearRect(0,0,tCv.width,tCv.height);
+
+  if(phase >= 3) {
+    tCtx.beginPath();
+    tCtx.moveTo(0, 0);
+    const segments = 50;
+    const sliceWidth = innerWidth / segments;
+    
+    for (let i = 0; i <= segments; i++) {
+        let dataIdx = Math.floor((i / segments) * (freqData.length * 0.4 || 1));
+        let v = freqData.length > 0 ? freqData[dataIdx] / 255 : 0;
+        let wave = Math.sin(T * 2 + i * 0.2) * 15; 
+        let y = 10 + v * 90 + wave + (bassF * 20); 
+        let x = i * sliceWidth;
+        tCtx.lineTo(x, y);
+    }
+    tCtx.lineTo(innerWidth, 0);
+    tCtx.closePath();
+    
+    let grad = tCtx.createLinearGradient(0, 0, 0, 150);
+    grad.addColorStop(0, 'rgba(255, 105, 180, 0.7)');
+    grad.addColorStop(1, 'rgba(255, 20, 147, 0)');
+    tCtx.fillStyle = grad;
+    tCtx.fill();
+  }
+
+  if(phase >= 3) {
+      if (Math.random() < 0.05 + bassF * 0.2) { 
+          floatingHearts.push({
+              x: Math.random() * innerWidth,
+              y: innerHeight + 30,
+              size: 10 + Math.random() * 20,
+              speed: 1.5 + Math.random() * 2,
+              drift: (Math.random() - 0.5) * 1.5,
+              life: 1,
+              color: `hsl(${330 + Math.random()*30}, 100%, 70%)`
+          });
+      }
+
+      for(let i = floatingHearts.length - 1; i >= 0; i--) {
+          let h = floatingHearts[i];
+          h.y -= h.speed + (bassF * 2); 
+          h.x += Math.sin(T * 3 + h.y * 0.01) * h.drift; 
+          h.life -= 0.003; 
+
+          tCtx.save();
+          tCtx.translate(h.x, h.y);
+          tCtx.scale(h.size/20, h.size/20);
+          tCtx.globalAlpha = Math.max(0, h.life);
+          tCtx.fillStyle = h.color;
+          tCtx.shadowBlur = 10;
+          tCtx.shadowColor = h.color;
+          
+          tCtx.beginPath();
+          tCtx.moveTo(0, 5);
+          tCtx.bezierCurveTo(0, -5, -10, -5, -10, 5);
+          tCtx.bezierCurveTo(-10, 15, 0, 20, 0, 25);
+          tCtx.bezierCurveTo(0, 20, 10, 15, 10, 5);
+          tCtx.bezierCurveTo(10, -5, 0, -5, 0, 5);
+          tCtx.fill();
+          tCtx.restore();
+
+          if (h.life <= 0 || h.y < -50) floatingHearts.splice(i, 1);
+      }
+  }
+
+  const now=Date.now();
+  for(let i=1;i<tPts.length;i++){
+    const age=(now-tPts[i].t)/600;
+    if(age>1)continue;
+    tCtx.beginPath();
+    tCtx.moveTo(tPts[i-1].x,tPts[i-1].y);
+    tCtx.lineTo(tPts[i].x,tPts[i].y);
+    tCtx.strokeStyle=`rgba(255, 20, 147, ${(1-age)*.8})`;
+    tCtx.lineWidth=(1-age)*6;tCtx.lineCap='round';
+    tCtx.stroke();
+  }
+
+  if(!shattered){
+    heart.rotation.y+=.005+nmx*.005;
+    heart.rotation.x=.05+nmy*.05;
+    const hy=Math.sin(T*1.5)*.2;
+    heart.position.y=hy;
+    const hs=1+bassF*.15; 
+    heart.scale.setScalar(hs);
+  }
+
+  if(phase>=3){
+    shards.forEach((s,i)=>{
+      if(!s.userData.floating)return;
+      s.rotation.x+=s.userData.rot.x;
+      s.rotation.y+=s.userData.rot.y;
+      s.position.y=s.userData.baseY+Math.sin(T+i*.5)*.1+bassF*.1;
+    });
+  }
+
+  if(phase===1){
+    cam.position.x+=(nmx*1.5-cam.position.x)*.05;
+    cam.position.y+=(nmy*1.0-cam.position.y)*.05;
+    cam.lookAt(0,0,0);
+  }
+
+  if(phase>=4){
+    document.querySelectorAll('.cat').forEach((c,i)=>{
+      c.style.transform=`scale(${1+Math.sin(T*6+i*2)*bassF*.2})`;
+    });
+  }
+
+  renderer.render(scene,cam);
+}
+tick();
+
+}
+</script>
+</body>
+</html>
